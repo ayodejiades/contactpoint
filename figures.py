@@ -49,7 +49,7 @@ for row, (name, label) in zip(ax, NAMES.items()):
     a, y = row[1], force[0]
     hi, lo = int(y.argmax()), int(y.argmin())
     arrow(a, "surface pushes back", (t[hi], y[hi]), (0.8, 0.82))
-    arrow(a, "tip held,\nthen lets go", (t[lo], y[lo]), (0.88, 0.2))
+    arrow(a, "tip held,\nthen lets go", (t[lo], y[lo]), (0.88, 0.12))
 for a in ax[1]:
     a.set_xlabel("time within one tap (µs)")
 fig.legend(*ax[0, 0].get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False)
