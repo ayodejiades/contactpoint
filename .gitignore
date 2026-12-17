@@ -1,0 +1,8 @@
+.venv/
+data/
+wheels/
+__pycache__/
+*.nets
+docs/forms.md
+docs/1.15_video_script.md
+voice/

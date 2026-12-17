@@ -1,0 +1,167 @@
+{
+  "samples": 612,
+  "test_curves": 4096,
+  "spread": {
+    "peak_force_nN": 3.8327274950616803,
+    "adhesion_nN": 2.646520313622459,
+    "contact_sample": 15.522225860888936
+  },
+  "rows": [
+    {
+      "method": "pca",
+      "points": 306,
+      "data_reduction": 2.0,
+      "rmse_nm": 0.1560132777351124,
+      "peak_force_nN_median_err": 0.22823759874116334,
+      "peak_force_nN_err_over_spread": 0.059549654661135855,
+      "adhesion_nN_median_err": 0.07105183597362963,
+      "adhesion_nN_err_over_spread": 0.026847266430529117,
+      "contact_sample_median_err": 0.19081619986913267,
+      "contact_sample_err_over_spread": 0.01229309517715038
+    },
+    {
+      "method": "fourier",
+      "points": 306,
+      "data_reduction": 2.0,
+      "rmse_nm": 0.0770333676245402,
+      "peak_force_nN_median_err": 0.06404945974724185,
+      "peak_force_nN_err_over_spread": 0.016711195833715567,
+      "adhesion_nN_median_err": 0.0235387118595618,
+      "adhesion_nN_err_over_spread": 0.00889421167047189,
+      "contact_sample_median_err": 0.04861231010900724,
+      "contact_sample_err_over_spread": 0.0031317873186921456
+    },
+    {
+      "method": "pca",
+      "points": 153,
+      "data_reduction": 4.0,
+      "rmse_nm": 0.16257526234723046,
+      "peak_force_nN_median_err": 0.2605308104631483,
+      "peak_force_nN_err_over_spread": 0.06797530239205163,
+      "adhesion_nN_median_err": 0.08564536877831497,
+      "adhesion_nN_err_over_spread": 0.03236150062309054,
+      "contact_sample_median_err": 0.2113077985930687,
+      "contact_sample_err_over_spread": 0.013613240812678614
+    },
+    {
+      "method": "fourier",
+      "points": 153,
+      "data_reduction": 4.0,
+      "rmse_nm": 0.1812751328760388,
+      "peak_force_nN_median_err": 0.1527199200585443,
+      "peak_force_nN_err_over_spread": 0.03984627664119558,
+      "adhesion_nN_median_err": 0.05426548212187754,
+      "adhesion_nN_err_over_spread": 0.020504464614367897,
+      "contact_sample_median_err": 0.10329604521373881,
+      "contact_sample_err_over_spread": 0.006654718604115401
+    },
+    {
+      "method": "pca",
+      "points": 102,
+      "data_reduction": 6.0,
+      "rmse_nm": 2.1761571771926347,
+      "peak_force_nN_median_err": 0.5676219622924599,
+      "peak_force_nN_err_over_spread": 0.1480987007356559,
+      "adhesion_nN_median_err": 0.16719041285931802,
+      "adhesion_nN_err_over_spread": 0.06317367450336098,
+      "contact_sample_median_err": 4.3350931541263975,
+      "contact_sample_err_over_spread": 0.27928295806141124
+    },
+    {
+      "method": "fourier",
+      "points": 102,
+      "data_reduction": 6.0,
+      "rmse_nm": 0.1880261344466946,
+      "peak_force_nN_median_err": 0.2596108853379384,
+      "peak_force_nN_err_over_spread": 0.06773528399095341,
+      "adhesion_nN_median_err": 0.08956636651771888,
+      "adhesion_nN_err_over_spread": 0.03384306784145698,
+      "contact_sample_median_err": 0.2824594311788218,
+      "contact_sample_err_over_spread": 0.018197095810242626
+    },
+    {
+      "method": "pca",
+      "points": 62,
+      "data_reduction": 9.870967741935484,
+      "rmse_nm": 0.29013672349433095,
+      "peak_force_nN_median_err": 0.3155911093393904,
+      "peak_force_nN_err_over_spread": 0.0823411290643588,
+      "adhesion_nN_median_err": 0.11313219905823324,
+      "adhesion_nN_err_over_spread": 0.042747527187268056,
+      "contact_sample_median_err": 0.24054060682934164,
+      "contact_sample_err_over_spread": 0.01549652794548154
+    },
+    {
+      "method": "pca",
+      "points": 51,
+      "data_reduction": 12.0,
+      "rmse_nm": 2.5306731723474263,
+      "peak_force_nN_median_err": 0.7755326101872555,
+      "peak_force_nN_err_over_spread": 0.20234483437356268,
+      "adhesion_nN_median_err": 0.2457082228221097,
+      "adhesion_nN_err_over_spread": 0.09284199390322963,
+      "contact_sample_median_err": 4.94929365433309,
+      "contact_sample_err_over_spread": 0.3188520576036542
+    },
+    {
+      "method": "fourier",
+      "points": 51,
+      "data_reduction": 12.0,
+      "rmse_nm": 0.28550254633872835,
+      "peak_force_nN_median_err": 0.4834905173551469,
+      "peak_force_nN_err_over_spread": 0.1261478980642651,
+      "adhesion_nN_median_err": 0.15532477854445137,
+      "adhesion_nN_err_over_spread": 0.05869018943287406,
+      "contact_sample_median_err": 0.48522754150499736,
+      "contact_sample_err_over_spread": 0.03126017788000471
+    },
+    {
+      "method": "pca",
+      "points": 36,
+      "data_reduction": 17.0,
+      "rmse_nm": 1.4695461927104945,
+      "peak_force_nN_median_err": 1.7344742782755027,
+      "peak_force_nN_err_over_spread": 0.4525430729187778,
+      "adhesion_nN_median_err": 0.5307700245143447,
+      "adhesion_nN_err_over_spread": 0.2005539204752396,
+      "contact_sample_median_err": 3.234973022694035,
+      "contact_sample_err_over_spread": 0.20840909362394583
+    },
+    {
+      "method": "fourier",
+      "points": 36,
+      "data_reduction": 17.0,
+      "rmse_nm": 1.041664819903815,
+      "peak_force_nN_median_err": 0.783345907509382,
+      "peak_force_nN_err_over_spread": 0.20438340803479838,
+      "adhesion_nN_median_err": 0.2712560585407777,
+      "adhesion_nN_err_over_spread": 0.10249536236111201,
+      "contact_sample_median_err": 1.0832118028497746,
+      "contact_sample_err_over_spread": 0.06978456650209705
+    },
+    {
+      "method": "pca",
+      "points": 31,
+      "data_reduction": 19.741935483870968,
+      "rmse_nm": 2.117287944537253,
+      "peak_force_nN_median_err": 1.6014236978523506,
+      "peak_force_nN_err_over_spread": 0.41782873943313803,
+      "adhesion_nN_median_err": 0.40592859441543716,
+      "adhesion_nN_err_over_spread": 0.15338200592151024,
+      "contact_sample_median_err": 1.578166956958583,
+      "contact_sample_err_over_spread": 0.10167143366564849
+    },
+    {
+      "method": "pca",
+      "points": 21,
+      "data_reduction": 29.142857142857142,
+      "rmse_nm": 3.8523407742506772,
+      "peak_force_nN_median_err": 2.027986067219331,
+      "peak_force_nN_err_over_spread": 0.5291234688175227,
+      "adhesion_nN_median_err": 0.7947051949982953,
+      "adhesion_nN_err_over_spread": 0.3002830512608204,
+      "contact_sample_median_err": 2.927627339345989,
+      "contact_sample_err_over_spread": 0.1886087321227993
+    }
+  ]
+}
