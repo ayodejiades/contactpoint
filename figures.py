@@ -116,3 +116,21 @@ ax[0].legend(frameon=False)
 fig.tight_layout()
 fig.savefig("figures/compression.png", dpi=150)
 print("ok")
+
+# 6. challenge 1.14: one curve rebuilt from a sixth of its points
+import compress
+real, probe = W.load("ps_ldpe_106")
+ns = probe["samples"]
+x = real["forward"][70:71]
+idx = np.arange(0, ns, 6)
+rebuilt = compress.fourier(x[:, idx], ns)
+t = np.arange(ns) * 1e6 / probe["fm"] / ns
+fig, a = plt.subplots(figsize=(8, 3.6))
+a.plot(t, x[0], color="0.7", lw=3, label=f"recorded, {ns} points")
+a.plot(t[idx], x[0, idx], "k.", ms=5, label=f"kept, {len(idx)} points")
+a.plot(t, rebuilt[0], color="C3", lw=1, label="rebuilt from the kept points")
+a.set_xlabel("time in tap cycle (us)")
+a.set_ylabel("deflection (nm)")
+a.legend(frameon=False, fontsize=8)
+fig.tight_layout()
+fig.savefig("figures/rebuild.png", dpi=150)
