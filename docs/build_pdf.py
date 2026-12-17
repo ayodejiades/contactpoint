@@ -15,7 +15,7 @@ WIDTH = {"ringing": 62, "errors": 90, "speed": 46, "consistency": 40, "compressi
 CSS = """@page{size:A4;margin:13mm 15mm}
 body{font:9.8pt/1.33 Helvetica,Arial,sans-serif;color:#111;margin:0}
 h1{font-size:15pt;margin:0 0 2px}h2{font-size:11pt;margin:9px 0 3px;break-after:avoid}
-p{margin:0 0 5px}.by{color:#444;margin-bottom:7px}a{color:#111}ol{margin:0 0 5px;padding-left:16px}
+p{margin:0 0 5px}.by{color:#444;margin-bottom:7px}a{color:#111}h2.brk{break-before:page;margin-top:0}ol{margin:0 0 5px;padding-left:16px}
 img{display:block;margin:3px auto 5px;break-inside:avoid}
 table{border-collapse:collapse;margin:3px 0 6px;width:100%}td,th{border:1px solid #bbb;padding:2px 5px;text-align:left}"""
 
@@ -37,7 +37,9 @@ def convert(text):
         image = re.fullmatch(r"!\[.*?\]\((.*?)\)", block)
         if block.startswith("#"):
             level = len(block) - len(block.lstrip("#"))
-            out.append(f"<h{level}>{inline(block.lstrip('# '))}</h{level}>")
+            title = block.lstrip('# ')
+            brk = ' class="brk"' if title.startswith("Real curves") else ""
+            out.append(f"<h{level}{brk}>{inline(title)}</h{level}>")
             if level == 1:
                 out.append('<p class="by">Ayodeji Adesegun, Nigerian University of Technology and Management. '
                            f'Code: <a href="{REPO}">{REPO.removeprefix("https://")}</a></p>')

@@ -11,7 +11,7 @@ import detect
 from contact import wavemode as W
 
 NAMES = {"sbs_ps": "SBS-PS", "ps_ldpe_106": "PS-LDPE"}
-plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
+plt.rcParams.update({"font.size": 12, "axes.spines.top": False, "axes.spines.right": False})
 
 # 1. what the physics step does to a real curve
 fig, ax = plt.subplots(2, 2, figsize=(10, 6))
@@ -50,7 +50,7 @@ for a, (name, label) in zip(ax, NAMES.items()):
                                                   "real_noise": "real instrument noise",
                                                   "unseen_law": "surface type never trained on"}[split])
         for yy, v in zip(y + off, vals):
-            a.text(v * 1.08, yy, f"{v:.1f}", va="center", fontsize=6)
+            a.text(v * 1.08, yy, f"{v:.1f}", va="center", fontsize=9)
     a.set_xscale("log")
     a.set_xlim(1, 400)
     a.set_yticks(y, labels)
@@ -65,7 +65,7 @@ fig, ax = plt.subplots(2, 3, figsize=(11, 5.4), sharex=True)
 for row, (name, label) in zip(ax, NAMES.items()):
     c = json.load(open(f"results/{name}_compress.json"))
     for method, lab, style in (("fourier", "keep every k-th point, Fourier", "o-"), ("network", "same points, neural network", "x:"),
-                               ("antialias", "slower recorder with filter", "s--")):
+                               ("antialias", "ideal filter, then fewer points", "s--")):
         rows = [r for r in c["rows"] if r["method"] == method and r["data_reduction"] <= 12.1]
         red = [r["data_reduction"] for r in rows]
         for a, key, title in zip(row, ["rmse_nm", "adhesion_nN_median_err", "contact_sample_median_err"],
@@ -97,7 +97,7 @@ for a, (name, rule, label) in zip(ax, (("ps_ldpe_106b", "wide", "wide error inte
     a.axvspan(*np.interp([e - h, e + h], np.arange(ns), t), color="C3", alpha=0.2)
     a.axvline(np.interp(e, np.arange(ns), t), color="C3", lw=1)
     a.axvline(np.interp(pred["forward_clean_threshold"][i], np.arange(ns), t), color="0.4", lw=1, ls="--")
-    a.set_title(f"flagged: {label}", fontsize=9)
+    a.set_title(f"{name}: {label}", fontsize=10)
     a.set_xlabel("time (us)")
 ax[0].set_ylabel("relative force (nN)")
 fig.tight_layout()

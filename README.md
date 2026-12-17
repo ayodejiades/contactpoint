@@ -35,7 +35,7 @@ python detect.py sbs_ps 30000             # train, test, predict and flag
 python detect.py ps_ldpe_106 30000
 python compress.py sbs_ps                 # challenge 1.14
 python compress.py ps_ldpe_106
-python materials.py sbs_ps ps_ldpe_106    # compare phases and files
+python materials.py sbs_ps ps_ldpe_106    # compare adhesion groups and files
 python figures.py                         # needs the other files too, see below
 python docs/build_pdf.py                  # needs Google Chrome
 ```
@@ -51,7 +51,7 @@ The other files are listed in `contact/fetch.py` (`sbs_ps_b`, `ps_ldpe_95a`, `ps
 | `contact/wavemode.py` | the tapping-tip simulator and the ringing removal |
 | `detect.py` | training, baselines, tests, flags, real-data predictions |
 | `compress.py` | rebuilding curves from fewer points |
-| `materials.py` | comparison across phases and files |
+| `materials.py` | comparison across adhesion groups and files |
 | `results/` | the numbers quoted in the summaries |
 
 ## Limits
