@@ -1,58 +1,58 @@
 {
   "0.04": {
     "threshold": {
-      "median_pct_cycle": 16.97992051561159,
-      "median_nm": 26.15398707151898
+      "median_pct_cycle": 7.170001198611965,
+      "median_nm": 18.293355802555066
     },
     "net_raw": {
-      "median_pct_cycle": 0.3496351164580389,
-      "median_nm": 2.486568752395643
+      "median_pct_cycle": 0.3032574701480044,
+      "median_nm": 2.148337024492611
     },
     "net_physics": {
-      "median_pct_cycle": 0.25821181034227203,
-      "median_nm": 1.8965908928653796
+      "median_pct_cycle": 0.2405743739511716,
+      "median_nm": 1.8111347510558895
     }
   },
   "0.1": {
     "threshold": {
-      "median_pct_cycle": 4.645969850951334,
-      "median_nm": 17.30378249850333
+      "median_pct_cycle": 4.766953571110366,
+      "median_nm": 18.09357672036417
     },
     "net_raw": {
-      "median_pct_cycle": 0.5504292974161041,
-      "median_nm": 3.624817716076122
+      "median_pct_cycle": 0.6213238002280003,
+      "median_nm": 3.775613848395291
     },
     "net_physics": {
-      "median_pct_cycle": 0.33491885582506126,
-      "median_nm": 2.2866520886756803
+      "median_pct_cycle": 0.34835361070947124,
+      "median_nm": 2.2619134116598607
     }
   },
   "0.2": {
     "threshold": {
-      "median_pct_cycle": 10.969308735192367,
-      "median_nm": 58.090879974868045
+      "median_pct_cycle": 7.869032055713669,
+      "median_nm": 35.28802822755887
     },
     "net_raw": {
-      "median_pct_cycle": 0.9556593517585911,
-      "median_nm": 5.970370785272914
+      "median_pct_cycle": 0.9447627519595325,
+      "median_nm": 5.586854552278884
     },
     "net_physics": {
-      "median_pct_cycle": 0.4470574966208953,
-      "median_nm": 2.8363714647223404
+      "median_pct_cycle": 0.44396580246784606,
+      "median_nm": 2.94855017694889
     }
   },
   "0.3": {
     "threshold": {
-      "median_pct_cycle": 10.58836008744442,
-      "median_nm": 70.0463339028804
+      "median_pct_cycle": 5.564703142017376,
+      "median_nm": 30.45096037855738
     },
     "net_raw": {
-      "median_pct_cycle": 1.168011247610309,
-      "median_nm": 7.353353989274307
+      "median_pct_cycle": 1.3942552871655542,
+      "median_nm": 8.930756384532831
     },
     "net_physics": {
-      "median_pct_cycle": 0.7927416881858372,
-      "median_nm": 4.814300587008373
+      "median_pct_cycle": 0.7352808249118468,
+      "median_nm": 4.6982075930035325
     }
   }
 }

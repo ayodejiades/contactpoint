@@ -41,6 +41,15 @@ threshold, at whichever setting agrees best, gets 0.76 and 0.52. Where a curve h
 attraction dip, we sit a median 0.55 and 0.99 us from it, the threshold 2.0 and 5.0 us
 (`crosscheck.py`).
 
+## Faster tapping, in simulation
+
+Nanosurf's paper puts the practical tapping limit near 10% of the probe's resonance, because
+of ringing. In simulation on the SBS-PS probe, our error at 20% is 2.9 nm and at 30% 4.7 nm,
+against 35 and 30 nm for the threshold at its best setting. This assumes a faster digitiser,
+so that each tap keeps 300 samples, and it has not been tried on the instrument.
+
+![Error against tap rate](figures/speed.png)
+
 ## Run it
 
 Python 3.12 and `curl`. No GPU.
