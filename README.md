@@ -37,7 +37,9 @@ wrong by a few percent and twice the noise it is 2.2 and 3.2 nm.
 
 Real curves have no known answer, so we compare the forward and backward scans of the same
 line. Correlation between the two readings is 0.80 (SBS-PS) and 0.77 (PS-LDPE). The
-threshold, at whichever setting agrees best, gets 0.76 and 0.52.
+threshold, at whichever setting agrees best, gets 0.76 and 0.52. Where a curve has a sharp
+attraction dip, we sit a median 0.55 and 0.99 us from it, the threshold 2.0 and 5.0 us
+(`crosscheck.py`).
 
 ## Run it
 
@@ -51,6 +53,8 @@ python detect.py sbs_ps                   # about 2 minutes on a laptop
 python detect.py ps_ldpe_106              # about 4 minutes
 python compress.py sbs_ps                 # challenge 1.14
 python compress.py ps_ldpe_106
+python crosscheck.py                      # real curves against the attraction dip
+python speed.py                           # faster tapping, simulation only
 python figures.py
 ```
 
