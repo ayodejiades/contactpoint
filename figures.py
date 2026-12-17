@@ -37,18 +37,20 @@ fig.tight_layout()
 fig.savefig("figures/ringing.png", dpi=150)
 
 # 2. error against known truth
-keys = ["turning_point", "threshold", "force_minimum", "net_raw", "net_physics"]
-labels = ["turning point", "threshold (tuned)", "physics only", "network only", "physics + network"]
-fig, ax = plt.subplots(1, 2, figsize=(10, 3.5), sharey=True)
+keys = ["turning_point", "threshold", "clean_threshold", "net_raw", "net_physics"]
+labels = ["turning point", "threshold", "threshold, ringing removed", "network only", "ringing removed + network"]
+fig, ax = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
 for a, (name, label) in zip(ax, NAMES.items()):
     j = json.load(open(f"results/{name}.json"))
     y = np.arange(len(keys))
-    for off, split, col in ((-0.27, "test", "C0"), (0, "mismatched", "C1"), (0.27, "real_noise", "C2")):
+    for off, split, col in ((-0.3, "test", "C0"), (-0.1, "mismatched", "C1"), (0.1, "real_noise", "C2"),
+                            (0.3, "unseen_law", "C3")):
         vals = [j[split][k]["median_nm"] for k in keys]
-        a.barh(y + off, vals, 0.26, color=col, label={"test": "matched probe", "mismatched": "wrong probe, 2x noise",
-                                                  "real_noise": "real instrument noise"}[split])
+        a.barh(y + off, vals, 0.2, color=col, label={"test": "matched probe", "mismatched": "wrong probe, 2x noise",
+                                                  "real_noise": "real instrument noise",
+                                                  "unseen_law": "surface type never trained on"}[split])
         for yy, v in zip(y + off, vals):
-            a.text(v * 1.08, yy, f"{v:.1f}", va="center", fontsize=7)
+            a.text(v * 1.08, yy, f"{v:.1f}", va="center", fontsize=6)
     a.set_xscale("log")
     a.set_xlim(1, 400)
     a.set_yticks(y, labels)
@@ -58,64 +60,48 @@ ax[1].legend(frameon=False, fontsize=8)
 fig.tight_layout()
 fig.savefig("figures/errors.png", dpi=150)
 
-# 3. real data: forward against backward scan
-fig, ax = plt.subplots(2, 2, figsize=(8, 7.5))
+# 4. challenge 1.14
+fig, ax = plt.subplots(2, 3, figsize=(11, 5.4), sharex=True)
 for row, (name, label) in zip(ax, NAMES.items()):
-    pred = np.load(f"results/{name}_real.npz")
+    c = json.load(open(f"results/{name}_compress.json"))
+    for method, lab, style in (("fourier", "keep every k-th point, Fourier", "o-"), ("network", "same points, neural network", "x:"),
+                               ("antialias", "slower recorder with filter", "s--")):
+        rows = [r for r in c["rows"] if r["method"] == method and r["data_reduction"] <= 12.1]
+        red = [r["data_reduction"] for r in rows]
+        for a, key, title in zip(row, ["rmse_nm", "adhesion_nN_median_err", "contact_sample_median_err"],
+                                 ["curve error (nm)", "adhesion error (relative nN)", "contact point shift (samples)"]):
+            a.plot(red, [max(r[key], 1e-3) for r in rows], style, label=lab, ms=4)
+            a.set_title(f"{label}: {title}", fontsize=9)
+            a.set_yscale("log")
+for a in ax[1]:
+    a.set_xlabel("data reduction (x)")
+ax[0, 0].legend(frameon=False, fontsize=7)
+fig.tight_layout()
+fig.savefig("figures/compression.png", dpi=150)
+
+# 5. ambiguous cases the flags catch: real curves, ringing removed
+fig, ax = plt.subplots(1, 3, figsize=(10, 2.5))
+for a, (name, rule, label) in zip(ax, (("ps_ldpe_106b", "wide", "wide error interval"),
+                                        ("ps_ldpe_106b", "disagree", "disagrees with threshold"),
+                                        ("ps_ldpe_104", "wide", "wide error interval"))):
     real, probe = W.load(name)
     ns = probe["samples"]
     _, free = detect.drive_stats(real["forward"], ns)
-    tries = [[detect.threshold(real[d], free, ns, s) for d in ("forward", "backward")]
-             for s in (2, 3, 5, 8, 12, 20, 40)]
-    best = max(tries, key=lambda p: np.nan_to_num(np.corrcoef(*p)[0, 1], nan=-1))
-    for a, (f, b), title in ((row[0], best, "threshold, best setting"),
-                             (row[1], (pred["forward"], pred["backward"]), "ours")):
-        a.plot(f, b, ".", ms=1, alpha=0.4)
-        lo, hi = np.percentile(np.r_[f, b], [0.5, 99.5])
-        a.plot([lo, hi], [lo, hi], "k", lw=0.5)
-        a.set_xlim(lo, hi)
-        a.set_ylim(lo, hi)
-        a.set_title(f"{label}, {title}: r = {np.corrcoef(f, b)[0, 1]:.2f}")
-        a.set_xlabel("forward scan (sample)")
-        a.set_ylabel("backward scan (sample)")
+    pred = np.load(f"results/{name}_real.npz")
+    hit = np.flatnonzero(pred[f"forward_flag_{rule}"])
+    i = hit[len(hit) // 2]
+    y, _ = W.remove_drive(W.inverse_force(real["forward"][i : i + 1], probe), free)
+    t = np.arange(ns) * 1e6 / probe["fm"] / ns
+    e, h = pred["forward"][i], pred["forward_half"][i]
+    a.plot(t, y[0], lw=1)
+    a.axvspan(*np.interp([e - h, e + h], np.arange(ns), t), color="C3", alpha=0.2)
+    a.axvline(np.interp(e, np.arange(ns), t), color="C3", lw=1)
+    a.axvline(np.interp(pred["forward_clean_threshold"][i], np.arange(ns), t), color="0.4", lw=1, ls="--")
+    a.set_title(f"flagged: {label}", fontsize=9)
+    a.set_xlabel("time (us)")
+ax[0].set_ylabel("relative force (nN)")
 fig.tight_layout()
-fig.savefig("figures/consistency.png", dpi=150)
-
-# 5. faster tapping (simulation)
-sp = json.load(open("results/speed.json"))
-fig, a = plt.subplots(figsize=(6, 3.4))
-pct = [float(r) * 100 for r in sp]
-for key, lab in (("threshold", "threshold, best setting"), ("net_raw", "network only"), ("net_physics", "physics + network")):
-    a.plot(pct, [sp[r][key]["median_nm"] for r in sp], "o-", label=lab)
-a.axvline(10, color="0.6", ls="--", lw=1)
-a.text(10.5, 0.93, "Nanosurf's stated limit", transform=a.get_xaxis_transform(), fontsize=8, va="top")
-a.set_yscale("log")
-a.set_xlabel("tap rate (% of probe resonance)")
-a.set_ylabel("median height error (nm)")
-a.set_title("SBS-PS probe, simulation")
-a.legend(frameon=False, fontsize=8)
-fig.tight_layout()
-fig.savefig("figures/speed.png", dpi=150)
-
-# 4. challenge 1.14
-fig, ax = plt.subplots(1, 3, figsize=(11, 3.2))
-for name, label in NAMES.items():
-    c = json.load(open(f"results/{name}_compress.json"))
-    rows = [r for r in c["rows"] if r["method"] == "fourier"]
-    red = [r["data_reduction"] for r in rows]
-    for a, key, title in zip(ax, ["peak_force_nN_median_err", "adhesion_nN_median_err", "contact_sample_median_err"],
-                             ["peak force error (nN)", "adhesion error (nN)", "contact point shift (samples)"]):
-        a.plot(red, [r[key] for r in rows], "o-", label=label)
-        a.set_title(title)
-        a.set_xlabel("data reduction (x)")
-        a.set_xscale("log")
-        a.set_yscale("log")
-        a.set_xticks([2, 4, 6, 10, 20, 30], [2, 4, 6, 10, 20, 30])
-        a.minorticks_off()
-ax[0].legend(frameon=False)
-fig.tight_layout()
-fig.savefig("figures/compression.png", dpi=150)
-print("ok")
+fig.savefig("figures/flagged.png", dpi=150)
 
 # 6. challenge 1.14: one curve rebuilt from a sixth of its points
 import compress

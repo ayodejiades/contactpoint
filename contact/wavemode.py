@@ -27,35 +27,40 @@ def load(name, data="data"):
         q=float(m["spm_probe_calibration_q_factor"]),
         fm=float(m["wavemode_frequency"]),
         samples=int(m["samples"]),
+        lines=int(d["forward"].shape[0]),  # scan lines fetched, per direction
     )
     return x, probe
 
 
-def sample_params(rng, n, offset, amp, phase):
+def sample_params(rng, n, offset, amp, phase, law=(1.0, 2.0)):
     """Random surfaces and drives around the drive measured in the real file."""
     logu = lambda lo, hi: 10 ** rng.uniform(np.log10(lo), np.log10(hi), n)
     amp_i = amp * rng.uniform(0.93, 1.07, n)
+    e_mpa, radius = logu(0.3, 5000), rng.uniform(8, 60, n)  # soft rubber to glassy polystyrene
+    # damping time of the contact, capped so stiff contacts stay numerically stable
+    eta = np.minimum(logu(3e-2, 3.0), 10 / (4.0 / 3.0 * e_mpa * 1e-3 * np.sqrt(radius)))
     return dict(
         amp=amp_i,
         offset=offset + rng.uniform(-4, 4, n),
         phase=phase + rng.uniform(-0.1, 0.1, n),
-        h2=rng.uniform(0, 1.5, n),
+        h2=rng.uniform(0, 10, n),
         ph2=rng.uniform(0, 2 * np.pi, n),
         # how far the free swing would pass below the surface
         depth=amp_i * rng.uniform(0.2, 0.9, n),
-        e_mpa=logu(0.3, 200),
-        radius=rng.uniform(8, 60, n),
+        e_mpa=e_mpa,
+        radius=radius,
+        law=rng.uniform(*law, n),           # force rises as indentation to this power
         f_adh=rng.uniform(0.1, 3, n),       # attraction on the way in, nN
         lam=rng.uniform(0.5, 8, n),         # its range, nm
         f_ret=rng.uniform(0.5, 14, n),      # sticking on the way out, nN
         neck=rng.uniform(1, 20, n),         # how far the contact stretches, nm
-        eta=logu(3e-2, 3.0),                # contact dissipation
+        eta=eta,                            # contact dissipation
         noise=logu(0.08, 0.5),
     )
 
 
 def tip_force(x, v, p, surface, stuck):
-    """DMT-like contact, short-range attraction going in, adhesive neck going out.
+    """Power-law contact (1.5 is Hertz/DMT), short-range attraction going in, adhesive neck going out.
 
     v is in nm/us; stuck marks tips that have touched and not yet pulled free.
     """
@@ -68,7 +73,7 @@ def tip_force(x, v, p, surface, stuck):
     adhesion_out = p["f_ret"] * np.clip(1 - out / p["neck"], 0, 1)
     adhesion = np.where(stuck, adhesion_in + leaving * (adhesion_out - adhesion_in), adhesion_in)
     stiff = 4.0 / 3.0 * p["e_mpa"] * 1e-3 * np.sqrt(p["radius"])
-    repel = stiff * delta**1.5 - p["eta"] * stiff * np.sqrt(delta) * v
+    repel = stiff * delta ** p["law"] - p["eta"] * stiff * np.sqrt(delta) * v
     return np.where(delta > 0, repel, 0.0) - adhesion, stuck
 
 

@@ -11,7 +11,7 @@ import tempfile
 DOCS = pathlib.Path(__file__).resolve().parent
 REPO = "https://github.com/ayodejiades/contactpoint"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-WIDTH = {"ringing": 62, "errors": 90, "speed": 46, "consistency": 40, "compression": 100, "rebuild": 80}
+WIDTH = {"ringing": 62, "errors": 90, "speed": 46, "consistency": 40, "compression": 100, "rebuild": 80, "flagged": 96}
 CSS = """@page{size:A4;margin:13mm 15mm}
 body{font:9.8pt/1.33 Helvetica,Arial,sans-serif;color:#111;margin:0}
 h1{font-size:15pt;margin:0 0 2px}h2{font-size:11pt;margin:9px 0 3px;break-after:avoid}

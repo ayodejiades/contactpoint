@@ -25,7 +25,7 @@ def drive_stats(x, ns):
             float(np.median(np.arctan2(c[2], c[1])))), free
 
 
-def real_noise_pools(real, free, ns):
+def real_noise_pools(real, free, ns, lines):
     """What the real instrument adds in free air: noise, drive distortion, leftover ringing.
 
     Returns stretches from even scan lines (training) and odd scan lines (testing).
@@ -35,7 +35,7 @@ def real_noise_pools(real, free, ns):
         parts = []
         for x in real.values():
             r, _ = W.remove_drive(x, free)
-            line = np.repeat(np.arange(8), len(x) // 8)
+            line = np.repeat(np.arange(lines), len(x) // lines)
             r = r[line % 2 == parity]
             # end of one cycle followed by the start of the next: one stretch in free air
             parts.append(np.concatenate([r[:, int(0.8 * ns) :], r[:, : int(0.2 * ns)]], axis=1))
@@ -54,10 +54,10 @@ def add_noise(rng, x, pool):
     return x + out[:, m : m + ns]
 
 
-def generate(rng, n, probe, drive, mismatch=False, pool=None, jitter=False, batch=500):
+def generate(rng, n, probe, drive, mismatch=False, pool=None, jitter=False, batch=500, law=(1.0, 2.0)):
     xs, touches = [], []
     for lo in range(0, n, batch):
-        p = W.sample_params(rng, min(batch, n - lo), *drive)
+        p = W.sample_params(rng, min(batch, n - lo), *drive, law=law)
         pr = probe
         if mismatch:  # probe constants wrong by a few percent, noisier detector
             pr = dict(probe, f0=probe["f0"] * 1.03, q=probe["q"] * 0.85, k=probe["k"] * 1.05)
@@ -135,6 +135,17 @@ def predict(nets, a, ns):
     return out.mean(0), out.std(0)
 
 
+def force_threshold(x, probe, free, ns, nsig):
+    """The same threshold, applied after the ringing is removed. No network, no model."""
+    return threshold(W.inverse_force(x, probe), free, ns, nsig)
+
+
+def outside(basis, mean, a):
+    """How far a network input lies from anything the simulator produced."""
+    c = a - mean
+    return np.linalg.norm(c - c @ basis.T @ basis, axis=1)
+
+
 def height_error(x_clean_est, est, touch):
     """nm between the tip height at the estimated and the true contact sample."""
     t = np.arange(x_clean_est.shape[1])
@@ -157,7 +168,7 @@ def main(name, n_train):
     drive, free = drive_stats(real["forward"], ns)
     rng = np.random.default_rng(1)
 
-    pool_train, pool_test = real_noise_pools(real, free, ns)
+    pool_train, pool_test = real_noise_pools(real, free, ns, probe["lines"])
     # half the training curves carry white noise, half carry real instrument noise
     parts = [generate(rng, n_train // 2, probe, drive, jitter=True),
              generate(rng, n_train // 2, probe, drive, jitter=True, pool=pool_train)]
@@ -165,7 +176,8 @@ def main(name, n_train):
     print("train curves", len(x_tr), flush=True)
     sets = {"test": generate(rng, 3000, probe, drive),
             "mismatched": generate(rng, 3000, probe, drive, mismatch=True),
-            "real_noise": generate(rng, 3000, probe, drive, pool=pool_test)}
+            "real_noise": generate(rng, 3000, probe, drive, pool=pool_test),
+            "unseen_law": generate(rng, 3000, probe, drive, law=(2.2, 2.5))}
     cal = [generate(rng, 1000, probe, drive, jitter=True),
            generate(rng, 1000, probe, drive, jitter=True, pool=pool_train)]
     x_cal, t_cal = (np.concatenate(v) for v in zip(*cal))
@@ -181,13 +193,34 @@ def main(name, n_train):
 
     settings = (2, 3, 5, 8, 12, 20, 40)
     nsig = min(settings, key=lambda s: np.median(np.abs(threshold(x_cal, free, ns, s) - t_cal)))
-    results = {"n_train": len(x_tr), "interval_scale": scale, "threshold_nsig": nsig}
+    nsig_f = min(settings, key=lambda s: np.median(np.abs(force_threshold(x_cal, probe, free, ns, s) - t_cal)))
+
+    # flag rules, all limits set on simulations only
+    a_tr = net_input(x_tr[:8000], probe, free, ns, True)
+    centre = a_tr.mean(0)
+    basis = np.linalg.svd(a_tr - centre, full_matrices=False)[2][:30]
+    a_cal = net_input(x_cal, probe, free, ns, True)
+    limits = dict(
+        wide=float(np.quantile(scale * (sd + 1), 0.95)),
+        unfamiliar=float(np.quantile(outside(basis, centre, a_cal), 0.99)),
+        disagree=float(np.quantile(np.abs(mean - force_threshold(x_cal, probe, free, ns, nsig_f)), 0.95)),
+    )
+
+    def flags(x, est, half):
+        a = net_input(x, probe, free, ns, True)
+        return dict(wide=half > limits["wide"],
+                    unfamiliar=outside(basis, centre, a) > limits["unfamiliar"],
+                    disagree=np.abs(est - force_threshold(x, probe, free, ns, nsig_f)) > limits["disagree"])
+
+    results = {"n_train": len(x_tr), "interval_scale": scale, "threshold_nsig": nsig, "flag_limits": limits}
     for label, (x, t) in sets.items():
         # the threshold gets its best setting on each test set, which favours it
         best = min(settings, key=lambda s: np.median(np.abs(threshold(x, free, ns, s) - t)))
         est = {"threshold": threshold(x, free, ns, best),
                "turning_point": turning_point(x, free, ns),
                "force_minimum": force_minimum(x, probe, free, ns)}
+        est["clean_threshold"] = force_threshold(x, probe, free, ns, min(
+            settings, key=lambda s: np.median(np.abs(force_threshold(x, probe, free, ns, s) - t))))
         for k, physics in (("net_raw", False), ("net_physics", True)):
             mean, sd = predict(nets[k], net_input(x, probe, free, ns, physics), ns)
             est[k] = mean
@@ -196,6 +229,13 @@ def main(name, n_train):
         err = np.abs(est["net_physics"] - t)
         results[label]["coverage_of_90pct_interval"] = float(np.mean(err <= half))
         sure = half <= np.median(half)
+        bad = np.any(list(flags(x, est["net_physics"], half).values()), axis=0)
+        us = 1e6 / probe["fm"] / ns
+        results[label]["flagged_share"] = float(bad.mean())
+        results[label]["median_us_flagged"] = float(np.median(err[bad]) * us) if bad.any() else None
+        results[label]["median_us_unflagged"] = float(np.median(err[~bad]) * us)
+        results[label]["share_of_misses_over_2us_flagged"] = (
+            float(bad[err * us > 2].mean()) if (err * us > 2).any() else None)
         results[label]["median_us_confident_half"] = float(
             np.median(err[sure]) * 1e6 / probe["fm"] / ns)
 
@@ -216,7 +256,19 @@ def main(name, n_train):
         real_out[direction + "_half"] = scale * (sd + 1)
         real_out[direction + "_threshold"] = threshold(x, free, ns, nsig)
         real_out[direction + "_turning"] = turning_point(x, free, ns)
+        real_out[direction + "_clean_threshold"] = force_threshold(x, probe, free, ns, nsig_f)
+        for k, v in flags(x, mean, real_out[direction + "_half"]).items():
+            real_out[f"{direction}_flag_{k}"] = v
     np.savez(out / f"{name}_real.npz", **real_out)
+    us = 1e6 / probe["fm"] / ns
+    results["real_fwd_bwd_median_us"] = {
+        k: float(np.median(np.abs(real_out["forward" + s] - real_out["backward" + s])) * us)
+        for k, s in (("ours", ""), ("threshold", "_threshold"), ("clean_threshold", "_clean_threshold"))}
+    flagged = {k: float(np.mean([real_out[f"{d}_flag_{k}"] for d in real]))
+               for k in ("wide", "unfamiliar", "disagree")}
+    flagged["any"] = float(np.mean([np.any([real_out[f"{d}_flag_{k}"] for k in ("wide", "unfamiliar", "disagree")], axis=0)
+                                    for d in real]))
+    results["real_flagged_share"] = flagged
     results["real_fwd_bwd_r_ours"] = float(np.corrcoef(real_out["forward"], real_out["backward"])[0, 1])
     (out / f"{name}.json").write_text(json.dumps(results, indent=2))
     print(json.dumps(results, indent=2))
